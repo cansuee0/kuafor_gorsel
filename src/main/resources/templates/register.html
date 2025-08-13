@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Kayıt Ol</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fef6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .form-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 400px;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+
+        input[type="submit"] {
+            background-color: #ff66a5;
+            color: white;
+            border: none;
+            padding: 14px;
+            width: 100%;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #e05591;
+        }
+
+        button:hover {
+            background-color: #e05591;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .form-container select, .form-container input {
+            font-size: 16px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            .form-container {
+                width: 100%;
+                padding: 20px;
+            }
+        }
+
+        /* Disable focus outline on form fields for cleaner look */
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ff66a5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Kayıt Ol</h2>
+    <form id="registerForm">
+        <select id="type" name="type" required>
+            <option value="">Kullanıcı Tipi Seç</option>
+            <option value="musteri">Müşteri</option>
+            <option value="kuafor">Kuaför</option>
+        </select>
+
+        <input type="text" id="kullaniciAdi" name="kullaniciAdi" placeholder="Kullanıcı Adı" required>
+        <input type="password" id="sifre" name="sifre" placeholder="Şifre" required>
+
+        <!-- Her iki tür için ortak -->
+        <input type="text" id="ad" name="ad" placeholder="Ad" required>
+        <input type="text" id="soyad" name="soyad" placeholder="Soyad" required>
+
+        <!-- Müşteriye özel -->
+        <div id="musteriFields" class="hidden">
+            <input type="text" id="adres" name="adres" placeholder="Adres">
+        </div>
+
+        <!-- Kuaföre özel -->
+        <div id="kuaforFields" class="hidden">
+            <input type="text" id="uzmanlikAlani" name="uzmanlikAlani" placeholder="Uzmanlık Alanı">
+            <input type="number" id="deneyimYili" name="deneyimYili" placeholder="Deneyim Yılı">
+        </div>
+
+        <input type="submit" value="Kayıt Ol">
+    </form>
+</div>
+
+<script>
+    const typeSelect = document.getElementById("type");
+    const musteriFields = document.getElementById("musteriFields");
+    const kuaforFields = document.getElementById("kuaforFields");
+
+    typeSelect.addEventListener("change", function () {
+        const type = typeSelect.value;
+        if (type === "musteri") {
+            musteriFields.classList.remove("hidden");
+            kuaforFields.classList.add("hidden");
+        } else if (type === "kuafor") {
+            kuaforFields.classList.remove("hidden");
+            musteriFields.classList.add("hidden");
+        } else {
+            musteriFields.classList.add("hidden");
+            kuaforFields.classList.add("hidden");
+        }
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", function (e) {
+        e.preventDefault(); 
+
+        const formData = {
+            type: typeSelect.value,
+            kullaniciAdi: document.getElementById("kullaniciAdi").value,
+            sifre: document.getElementById("sifre").value,
+            ad: document.getElementById("ad").value,
+            soyad: document.getElementById("soyad").value,
+            adres: document.getElementById("adres").value,
+            uzmanlikAlani: document.getElementById("uzmanlikAlani").value,
+            deneyimYili: document.getElementById("deneyimYili").value
+        };
+
+        fetch("/api/kullanicilar/kayit", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(res => {
+            if (res.ok) {
+                return res.json();  
+            } else {
+                throw new Error('Kayıt işlemi başarısız.');
+            }
+        })
+        .then(data => {
+            alert("Kayıt başarılı!");
+            window.location.href = "/home";  
+        })
+        .catch(err => {
+            alert("Bir hata oluştu!");
+            console.error(err);
+        });
+    });
+</script>
+
+</body>
+</html>
